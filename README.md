@@ -44,9 +44,9 @@ The catalog is 271 sample courses across 50 departments, all compiled into the a
 
 ## Schedule conflicts
 
-Two courses conflict when they share a weekday and their meeting times overlap. A class that ends at 9:50 does not conflict with one that starts at 9:50. For a course with a lab, the lab's days and time are checked as well.
+Two courses conflict when they share a weekday and their meeting times overlap. A class that ends at 9:50 does not conflict with one that starts at 9:50. For a course with a lab, the lab's days and time are checked as well, both against the new course and against the courses you already have.
 
-To see it, register for `ACCT 240` and then search for `POLS 101`. Both meet Monday, Wednesday and Friday from 9:00 to 9:50, so the POLS 101 card turns red and its button reads Schedule Conflict. Tapping it offers View Schedule or Replace ACCT 240; Replace drops ACCT 240 and registers POLS 101 in one step.
+To see it, register for `ACCT 240` and then search for `POLS 101`. Both meet Monday, Wednesday and Friday from 9:00 to 9:50, so the POLS 101 card turns red and its button reads Schedule Conflict. Tapping it offers View Schedule or Replace ACCT 240; Replace drops ACCT 240 and registers POLS 101 in one step. If the new course would still conflict with another registered course, Replace changes nothing and names that course.
 
 The Schedule tab checks every pair of registered courses again and shows a Schedule Conflicts Detected banner if any overlap. The rules are in `hasScheduleConflict` and `checkForScheduleConflicts` in `Model/CourseViewModel.swift`.
 
