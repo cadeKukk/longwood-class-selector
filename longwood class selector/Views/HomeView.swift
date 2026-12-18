@@ -72,9 +72,12 @@ struct HomeView: View {
                     },
                     conflictingCourse: viewModel.hasScheduleConflict(course),
                     onReplace: { conflictingCourse in
-                        viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
-                        showReplaceToast(droppedCourse: conflictingCourse, newCourse: course)
-                        showingCourseDetail = false
+                        let replaced = viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
+                        if replaced {
+                            showReplaceToast(droppedCourse: conflictingCourse, newCourse: course)
+                            showingCourseDetail = false
+                        }
+                        return replaced
                     },
                     onViewSchedule: {
                         showingCourseDetail = false
@@ -181,8 +184,11 @@ struct HomeView: View {
                     hasTimeConflict: viewModel.hasScheduleConflict(course) != nil,
                     conflictingCourse: viewModel.hasScheduleConflict(course),
                     onReplace: { conflictingCourse in
-                        viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
-                        showReplaceToast(droppedCourse: conflictingCourse, newCourse: course)
+                        let replaced = viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
+                        if replaced {
+                            showReplaceToast(droppedCourse: conflictingCourse, newCourse: course)
+                        }
+                        return replaced
                     },
                     onViewSchedule: {
                         tabController.switchToSchedule()

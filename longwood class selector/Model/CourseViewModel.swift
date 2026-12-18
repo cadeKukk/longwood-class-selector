@@ -68,33 +68,42 @@ class RegistrationViewModel: ObservableObject {
     
     // Check if a course's schedule conflicts with registered courses
     func hasScheduleConflict(_ course: Course) -> Course? {
-        // Check against all registered courses
+        hasScheduleConflict(course, ignoring: nil)
+    }
+    
+    // Same check, leaving one registered course out (used by Replace)
+    private func hasScheduleConflict(_ course: Course, ignoring ignoredCourse: Course?) -> Course? {
         for registeredCourse in registeredCourses {
-            // Skip if it's the same course
-            if registeredCourse.id == course.id {
+            // Skip if it's the same course, or the one being replaced
+            if registeredCourse.id == course.id || registeredCourse.id == ignoredCourse?.id {
                 continue
             }
             
-            // Check for conflicts between main course times
-            if hasTimeConflict(course1: course, course2: registeredCourse, checkLabs: false) {
+            if coursesConflict(course, registeredCourse) {
                 print("⚠️ SCHEDULE CONFLICT: \(course.courseCode) conflicts with \(registeredCourse.courseCode)")
-                return registeredCourse
-            }
-            
-            // Check for conflicts between course and lab times
-            if course.hasLab && hasTimeConflict(course1: course, course2: registeredCourse, checkLabs: true) {
-                print("⚠️ LAB SCHEDULE CONFLICT: \(course.courseCode) lab conflicts with \(registeredCourse.courseCode)")
-                return registeredCourse
-            }
-            
-            // Check for conflicts between lab times if both courses have labs
-            if course.hasLab && registeredCourse.hasLab && hasLabConflict(course1: course, course2: registeredCourse) {
-                print("⚠️ LAB-LAB CONFLICT: \(course.courseCode) lab conflicts with \(registeredCourse.courseCode) lab")
                 return registeredCourse
             }
         }
         
         return nil
+    }
+    
+    // Two courses conflict if any of their meetings overlap: lecture and lecture,
+    // either course's lab and the other's lecture, or lab and lab
+    private func coursesConflict(_ course1: Course, _ course2: Course) -> Bool {
+        if hasTimeConflict(course1: course1, course2: course2, checkLabs: false) {
+            return true
+        }
+        if course1.hasLab && hasTimeConflict(course1: course1, course2: course2, checkLabs: true) {
+            return true
+        }
+        if course2.hasLab && hasTimeConflict(course1: course2, course2: course1, checkLabs: true) {
+            return true
+        }
+        if course1.hasLab && course2.hasLab && hasLabConflict(course1: course1, course2: course2) {
+            return true
+        }
+        return false
     }
     
     // Helper function to check for time conflicts between courses
@@ -269,15 +278,28 @@ class RegistrationViewModel: ObservableObject {
         objectWillChange.send()
     }
     
-    // Add a method to replace a course and register for a new one
-    func replaceAndRegister(dropCourse: Course, registerCourse: Course) {
+    // Add a method to replace a course and register for a new one.
+    // Returns false, changing nothing, if another registered course still conflicts.
+    @discardableResult
+    func replaceAndRegister(dropCourse: Course, registerCourse: Course) -> Bool {
         print("🔄 REPLACING: \(dropCourse.courseCode) with \(registerCourse.courseCode)")
+        
+        // Dropping one course is only enough if nothing else on the schedule
+        // conflicts with the new one; otherwise change nothing
+        if let otherConflict = hasScheduleConflict(registerCourse, ignoring: dropCourse) {
+            print("🛑 REJECTED: \(registerCourse.courseCode) also conflicts with \(otherConflict.courseCode)")
+            ToastManager.shared.show(toast: Toast(
+                style: .error,
+                message: "Cannot replace \(dropCourse.courseCode).\n\(registerCourse.courseCode) also conflicts with \(otherConflict.courseCode) (\(otherConflict.meetingTime))."
+            ))
+            return false
+        }
         
         // First, drop the existing course
         self.dropCourse(dropCourse)
         
         // Then register for the new course
-        // Don't need to check for conflicts since we just removed the conflicting course
+        // No other registered course conflicts with it (checked above)
         
         // Add to registered courses
         registeredCourses.append(registerCourse)
@@ -297,6 +319,7 @@ class RegistrationViewModel: ObservableObject {
         
         // Force UI update
         objectWillChange.send()
+        return true
     }
     
     func resetFilters() {

@@ -201,8 +201,11 @@ struct CourseListView: View {
                     hasTimeConflict: viewModel.hasScheduleConflict(course) != nil,
                     conflictingCourse: viewModel.hasScheduleConflict(course),
                     onReplace: { conflictingCourse in
-                        viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
-                        print("Replaced \(conflictingCourse.courseCode) with \(course.courseCode) from CourseListView")
+                        let replaced = viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
+                        if replaced {
+                            print("Replaced \(conflictingCourse.courseCode) with \(course.courseCode) from CourseListView")
+                        }
+                        return replaced
                     },
                     onViewSchedule: {
                         tabController.switchToSchedule()
@@ -243,9 +246,12 @@ struct CourseListView: View {
                     },
                     conflictingCourse: viewModel.hasScheduleConflict(course),
                     onReplace: { conflictingCourse in
-                        viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
-                        print("Replaced \(conflictingCourse.courseCode) with \(course.courseCode) from CourseDetail sheet")
-                        isShowingDetail = false
+                        let replaced = viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
+                        if replaced {
+                            print("Replaced \(conflictingCourse.courseCode) with \(course.courseCode) from CourseDetail sheet")
+                            isShowingDetail = false
+                        }
+                        return replaced
                     },
                     onViewSchedule: {
                         isShowingDetail = false
