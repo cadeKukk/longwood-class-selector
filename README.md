@@ -35,7 +35,7 @@ Select the `longwood class selector` scheme and an iPhone simulator, then run. T
 ## Demo walkthrough
 
 1. Search for `ACCT 240` and tap Register on its card. Do the same for `ACCT 242`.
-2. Search for `CMSC 140`, a full course. Tap the card to open its details, then Join Waitlist.
+2. Search for `CMSC 140`, a full course. Tap Join Waitlist on its card, or open the card and join from its details.
 3. Open Schedule to see both registered courses in the weekly grid; scroll down for the waitlisted one. Tap a course there to drop it, leave the waitlist, or replace a course it conflicts with.
 4. Return to Home and use Open Courses, a level, or a department filter to narrow the catalog. Courses that overlap your schedule are marked Time Conflict.
 5. Open Profile to inspect the sample student and registration summary.
@@ -49,13 +49,6 @@ Two courses conflict when they share a weekday and their meeting times overlap. 
 To see it, register for `ACCT 240` and then search for `POLS 101`. Both meet Monday, Wednesday and Friday from 9:00 to 9:50, so the POLS 101 card turns red and its button reads Schedule Conflict. Tapping it offers View Schedule or Replace ACCT 240; Replace drops ACCT 240 and registers POLS 101 in one step.
 
 The Schedule tab checks every pair of registered courses again and shows a Schedule Conflicts Detected banner if any overlap. The rules are in `hasScheduleConflict` and `checkForScheduleConflicts` in `Model/CourseViewModel.swift`.
-
-## Known issues
-
-Found while capturing the screens above:
-
-- The first time you tap a course after launch, on the catalog or the schedule, the details sheet opens blank. Swipe it down and tap again.
-- On a full course's catalog card the Join Waitlist button is disabled. Joining works from the course's details sheet.
 
 ## How the parts fit
 
