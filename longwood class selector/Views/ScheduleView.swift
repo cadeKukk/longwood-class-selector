@@ -59,8 +59,11 @@ struct ScheduleView: View {
                         },
                         conflictingCourse: viewModel.hasScheduleConflict(course),
                         onReplace: { conflictingCourse in
-                            viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
-                            showingCourseDetail = false
+                            let replaced = viewModel.replaceAndRegister(dropCourse: conflictingCourse, registerCourse: course)
+                            if replaced {
+                                showingCourseDetail = false
+                            }
+                            return replaced
                         }
                     )
                 }

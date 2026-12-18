@@ -278,8 +278,10 @@ class RegistrationViewModel: ObservableObject {
         objectWillChange.send()
     }
     
-    // Add a method to replace a course and register for a new one
-    func replaceAndRegister(dropCourse: Course, registerCourse: Course) {
+    // Add a method to replace a course and register for a new one.
+    // Returns false, changing nothing, if another registered course still conflicts.
+    @discardableResult
+    func replaceAndRegister(dropCourse: Course, registerCourse: Course) -> Bool {
         print("🔄 REPLACING: \(dropCourse.courseCode) with \(registerCourse.courseCode)")
         
         // Dropping one course is only enough if nothing else on the schedule
@@ -290,7 +292,7 @@ class RegistrationViewModel: ObservableObject {
                 style: .error,
                 message: "Cannot replace \(dropCourse.courseCode).\n\(registerCourse.courseCode) also conflicts with \(otherConflict.courseCode) (\(otherConflict.meetingTime))."
             ))
-            return
+            return false
         }
         
         // First, drop the existing course
@@ -317,6 +319,7 @@ class RegistrationViewModel: ObservableObject {
         
         // Force UI update
         objectWillChange.send()
+        return true
     }
     
     func resetFilters() {

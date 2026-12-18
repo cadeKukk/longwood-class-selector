@@ -9,7 +9,7 @@ struct CourseCardView: View {
     var onWaitlist: () -> Void
     var hasTimeConflict: Bool
     var conflictingCourse: Course? = nil
-    var onReplace: ((Course) -> Void)? = nil
+    var onReplace: ((Course) -> Bool)? = nil
     var onViewSchedule: (() -> Void)? = nil
     
     @State private var showingActionAlert = false
@@ -17,6 +17,7 @@ struct CourseCardView: View {
     @State private var alertMessage = ""
     @State private var showingSuccessAlert = false
     @State private var successMessage = ""
+    @State private var replaceFailed = false
     
     // Format meeting days for display
     private var daysDisplay: String {
@@ -282,8 +283,13 @@ struct CourseCardView: View {
                         },
                         secondaryButton: .destructive(Text("Replace \(conflictingCourse?.courseCode ?? "")")) {
                             if let conflict = conflictingCourse, let replace = onReplace {
-                                replace(conflict)
-                                successMessage = "Replaced \(conflict.courseCode) with \(course.courseCode)."
+                                if replace(conflict) {
+                                    replaceFailed = false
+                                    successMessage = "Replaced \(conflict.courseCode) with \(course.courseCode)."
+                                } else {
+                                    replaceFailed = true
+                                    successMessage = "\(course.courseCode) also conflicts with another course on your schedule, so \(conflict.courseCode) was not dropped."
+                                }
                                 showingSuccessAlert = true
                             }
                         }
@@ -314,8 +320,10 @@ struct CourseCardView: View {
                     )
                 }
             }
-            .alert("Success", isPresented: $showingSuccessAlert) {
-                Button("OK", role: .cancel) { }
+            .alert(replaceFailed ? "Nothing Changed" : "Success", isPresented: $showingSuccessAlert) {
+                Button("OK", role: .cancel) {
+                    replaceFailed = false
+                }
             } message: {
                 Text(successMessage)
             }

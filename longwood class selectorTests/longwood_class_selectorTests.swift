@@ -104,7 +104,7 @@ struct ScheduleConflictTests {
         let candidate = makeCourse("POLS 101", days: [.monday, .wednesday, .friday], time: "9:00 AM - 9:50 AM")
         viewModel.registeredCourses = [registered]
 
-        viewModel.replaceAndRegister(dropCourse: registered, registerCourse: candidate)
+        #expect(viewModel.replaceAndRegister(dropCourse: registered, registerCourse: candidate))
 
         #expect(viewModel.registeredCourses.map(\.id) == [candidate.id])
     }
@@ -120,7 +120,7 @@ struct ScheduleConflictTests {
         )
         viewModel.registeredCourses = [first, second]
 
-        viewModel.replaceAndRegister(dropCourse: first, registerCourse: candidate)
+        #expect(!viewModel.replaceAndRegister(dropCourse: first, registerCourse: candidate))
 
         #expect(viewModel.registeredCourses.map(\.id) == [first.id, second.id])
     }

@@ -8,7 +8,7 @@ struct CourseDetailView: View {
     var onDrop: () -> Void
     var onWaitlist: () -> Void
     var conflictingCourse: Course? = nil
-    var onReplace: ((Course) -> Void)? = nil
+    var onReplace: ((Course) -> Bool)? = nil
     var onViewSchedule: (() -> Void)? = nil
     
     @Environment(\.dismiss) private var dismiss
@@ -17,6 +17,7 @@ struct CourseDetailView: View {
     @State private var alertTitle = ""
     @State private var alertMessage = ""
     @State private var successMessage = ""
+    @State private var replaceFailed = false
     
     // Format meeting days for display
     private var daysDisplay: String {
@@ -322,8 +323,13 @@ struct CourseDetailView: View {
                     },
                     secondaryButton: .destructive(Text("Replace \(conflictingCourse?.courseCode ?? "")")) {
                         if let conflict = conflictingCourse, let replace = onReplace {
-                            replace(conflict)
-                            successMessage = "Replaced \(conflict.courseCode) with \(course.title)."
+                            if replace(conflict) {
+                                replaceFailed = false
+                                successMessage = "Replaced \(conflict.courseCode) with \(course.title)."
+                            } else {
+                                replaceFailed = true
+                                successMessage = "\(course.courseCode) also conflicts with another course on your schedule, so \(conflict.courseCode) was not dropped."
+                            }
                             showingSuccessAlert = true
                         }
                     }
@@ -354,8 +360,9 @@ struct CourseDetailView: View {
                 )
             }
         }
-        .alert("Success", isPresented: $showingSuccessAlert) {
+        .alert(replaceFailed ? "Nothing Changed" : "Success", isPresented: $showingSuccessAlert) {
             Button("OK", role: .cancel) { 
+                replaceFailed = false
                 dismiss()
             }
         } message: {
