@@ -57,13 +57,58 @@ Found while capturing the screens above:
 - The first time you tap a course after launch, on the catalog or the schedule, the details sheet opens blank. Swipe it down and tap again.
 - On a full course's catalog card the Join Waitlist button is disabled. Joining works from the course's details sheet.
 
+## How the parts fit
+
+```mermaid
+flowchart TD
+    App["longwood_class_selectorApp<br/>creates one RegistrationViewModel"]
+    Data["CourseDataService<br/>271 bundled sample courses"]
+    VM["RegistrationViewModel<br/>courses, registered, waitlisted<br/>conflict rules"]
+    Tabs["ContentView<br/>tab bar and TabController"]
+    Home["HomeView<br/>catalog, search, filters"]
+    Schedule["ScheduleView<br/>weekly grid, waitlist"]
+    Profile["ProfileView<br/>sample student"]
+    Card["CourseCardView"]
+    Detail["CourseDetailView<br/>details sheet"]
+    List["CourseListView"]
+
+    App --> VM
+    Data -->|loaded once at launch| VM
+    App --> Tabs
+    Tabs --> Home
+    Tabs --> Schedule
+    Tabs --> Profile
+    Home --> Card
+    Home --> Detail
+    Schedule --> Detail
+    Schedule -->|Browse Course Catalog,<br/>when nothing is registered| List
+    VM <-->|read and change| Home
+    VM <-->|read and change| Schedule
+    VM -->|read| Profile
+```
+
+The app creates one `RegistrationViewModel` and hands it to every tab, so a course registered on Home shows up on Schedule and Profile straight away. The view model loads the catalog from `CourseDataService` off the main thread at launch and keeps everything else in memory. Buttons on the cards and the details sheet call back into it (register, drop, join or leave a waitlist, replace), and `TabController` lets a screen switch to the Schedule tab, as View Schedule does.
+
 ## Source map
 
 | Path under `longwood class selector/` | Purpose |
 | --- | --- |
-| `Model/CourseDataService.swift` | Bundled course records |
-| `Model/CourseViewModel.swift` | Registration, filtering, sorting, and waitlist state |
-| `Model/Course.swift` | Course and meeting-day types |
-| `Views/` | Catalog, course details, schedule, and profile screens |
+| `longwood_class_selectorApp.swift` | App entry point; creates the one `RegistrationViewModel` |
+| `ContentView.swift` | Tab bar (Home, Schedule, Profile) and `TabController` |
+| `Model/Course.swift` | `Course`, `Weekday` and `CourseLevel` |
+| `Model/CourseDataService.swift` | The 271 bundled sample courses |
+| `Model/CourseViewModel.swift` | `RegistrationViewModel`: registration, waitlist, conflict rules, filters and the simulated refresh |
+| `Model/Student.swift` | The sample student shown on Profile |
+| `Model/LongwoodTheme.swift` | Colours, spacing, and the navigation and tab bar styling |
+| `Model/Toast.swift` | `Toast` and `ToastManager` (no screen draws `ToastManager`'s toasts yet; Home has its own) |
+| `Views/HomeView.swift` | Catalog tab: search, Open Courses, level and department filters, pull to refresh |
+| `Views/CourseCardView.swift` | One course in a list, with its Register, Waitlist, Drop or Schedule Conflict button |
+| `Views/CourseDetailView.swift` | Details sheet for one course |
+| `Views/ScheduleView.swift` | Schedule tab: credits, conflict banner, weekly grid, waitlisted courses |
+| `Views/CourseListView.swift` | Catalog list opened from an empty schedule |
+| `Views/ProfileView.swift` | Profile tab |
+| `Views/MainTabView.swift`, `Views/WeeklyScheduleView.swift` | Another tab bar and schedule grid; not used by the running app |
+
+`longwood class selectorTests/` and `longwood class selectorUITests/` hold Xcode's template tests. `docs/screenshots/` holds the images above.
 
 The project was created for coursework at Longwood University. The university has not endorsed this prototype.
